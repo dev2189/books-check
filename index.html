@@ -135,7 +135,7 @@ const T={
  firm:['Kwon CPA (H.H. Kwon, Inc.) · Advertisement','권 회계법인 (Kwon CPA · H.H. Kwon, Inc.) · 광고','Kwon CPA (H.H. Kwon, Inc.)・広告','Kwon CPA (H.H. Kwon, Inc.)・广告'],
  h1:['12 self-check questions to protect your books','장부를 지키는 12가지 셀프 질문','帳簿を守る12のセルフチェック','守护账目的12个自查问题'],
  lead:['For business owners. It takes about three minutes.','사업주를 위한 점검입니다. 3분이면 됩니다.','事業主の方向けです。約3分で終わります。','供企业主使用，大约三分钟。'],
- privacy:['No SSN, bank details or documents. Your answers stay on this page and aren’t saved or sent. We only count visits and how far people get, without cookies.','SSN, 은행 정보, 서류는 받지 않습니다. 답은 이 화면에만 있고 저장되거나 전송되지 않습니다. 방문 수와 몇 번째 문항까지 오셨는지만 쿠키 없이 셉니다.','SSN、銀行情報、書類は不要です。回答はこの画面の中だけで、保存も送信もされません。訪問数と何問目まで進んだかだけを、クッキーを使わずに数えます。','不需要SSN、银行信息或文件。您的回答只留在本页面，不会被保存或发送。我们只统计访问次数和答到第几题，不使用Cookie。'],
+ privacy:['No SSN, bank details or documents. Your answers stay on this page and aren’t saved or sent. We only count visits, how far people get and how long each screen stays open, without cookies.','SSN, 은행 정보, 서류는 받지 않습니다. 답은 이 화면에만 있고 저장되거나 전송되지 않습니다. 방문 수, 몇 번째 문항까지 오셨는지, 화면마다 머문 시간만 쿠키 없이 셉니다.','SSN、銀行情報、書類は不要です。回答はこの画面の中だけで、保存も送信もされません。訪問数、何問目まで進んだか、各画面の表示時間だけを、クッキーを使わずに数えます。','不需要SSN、银行信息或文件。您的回答只留在本页面，不会被保存或发送。我们只统计访问次数、答到第几题和每个画面停留的时间，不使用Cookie。'],
  adv:['Holding a letter from the IRS or the state? You can talk it over with our accountant anytime.','IRS나 주에서 온 편지가 있나요? 언제든 회계사와 상의하실 수 있습니다.','IRSや州から手紙が届いていますか？いつでも会計士にご相談いただけます。','收到IRS或州政府的信了吗？随时可以和我们的会计师商量。'],
  advBtn:['Book a call','상담 예약','相談を予約','预约通话'],
  done:['Results','결과','結果','结果'],
@@ -296,14 +296,27 @@ ${ind[3]?`<section class="tint"><h3>${t('indH')(ind[2][lang])}</h3><p>${ind[3][l
 <div class="row"><button class="ghost" type="button" id="back">${t('back')}</button><button class="ghost" type="button" id="again">${t('again')}</button></div>
 <p class="note">${t('note')}</p>`;
 };
-const GC=(()=>{const c=(()=>{const r=new URLSearchParams(location.search).get('c')||'';return /^[a-z0-9-]{1,48}$/i.test(r)?r.toLowerCase():'direct'})(),seen=new Set(),q=[];
+const GC=(()=>{const c=(()=>{const r=new URLSearchParams(location.search).get('c')||'';return /^[a-z0-9-]{1,48}$/i.test(r)?r.toLowerCase():'direct'})(),seen=new Set(),q=[],GA=0;
  const send=v=>{const g=window.goatcounter;if(g&&typeof g.count==='function'){try{g.count(v)}catch(e){}}else q.push(v)};
  document.getElementById('gcjs')?.addEventListener('load',()=>{const g=window.goatcounter;if(g&&typeof g.count==='function')q.splice(0).forEach(v=>{try{g.count(v)}catch(e){}})});
- return{tag:c,view(){send({path:'/c/'+c,title:'visit'})},ev(n){if(seen.has(n))return;seen.add(n);send({path:c+'/'+n,title:n,event:true})}}})();
+ const once=(p,n)=>{if(seen.has(p))return;seen.add(p);send({path:p,title:n,event:true})},pad=i=>String(i+1).padStart(2,'0'),now=()=>performance.now();
+ const sh={};let rt=[],sc=false;
+ const G={tag:c,ev(n){once(c+'/'+n,n)},site(n,k){once('site/'+n,k||n)},
+  view(){send({path:'/c/'+c,title:'visit'});setTimeout(()=>G.ev('stay5'),5000);if(lang)G.ev('lang0-'+LANGS[lang][0]);
+   addEventListener('error',()=>G.ev('err'));
+   addEventListener('load',()=>{const n=performance.getEntriesByType('navigation')[0],t=n&&n.loadEventStart>0?n.loadEventStart:now();G.ev('load-'+(t<1000?'1s':t<3000?'3s':t<6000?'6s':'slow'))})},
+  mark(s){if(sh[s]===undefined)sh[s]=now()},
+  ans(s,v){if(seen.has('a'+s))return;seen.add('a'+s);const t=(now()-(sh[s]??now()))/1000,b=t<=5?'5':t<=10?'10':t<=20?'20':t<=40?'40':t<=90?'90':'90p';G.site('t-q'+pad(s)+'-'+b);if(GA&&v==='ns')G.site('idk-q'+pad(s))},
+  res(){rt.forEach(clearTimeout);rt=[10,30,90].map(x=>setTimeout(()=>{if(S.step===N)G.ev('res'+x)},x*1000));
+   const b=document.getElementById('bookSec');if(b&&'IntersectionObserver' in window){const o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){G.ev('book-seen');o.disconnect()}});o.observe(b)}
+   const f=()=>{if(S.step!==N)return;const h=document.documentElement,p=(scrollY+innerHeight)/Math.max(1,h.scrollHeight);if(p>=.5)G.ev('scroll50');if(p>=.97)G.ev('scroll100')};
+   if(!sc){sc=true;addEventListener('scroll',f,{passive:true})}f();
+   if(GA){const r=pick(S.a);G.ev('res-'+(r.some(x=>x.o[1]>1)?'d':r.length?'w':'o'))}}};
+ return G})();
 const esc=x=>x.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const say=(id,s)=>{const m=$(id);m.hidden=false;m.textContent=s};
-const render=move=>{side();GC.ev(S.step<N?'q'+String(S.step+1).padStart(2,'0'):'result');S.step<N?quiz():result();if(move){$('qh').focus({preventScroll:true});scrollTo(0,0)}};
-document.addEventListener('click',e=>{const bk=e.target.closest('a.bk,#advBtn');if(bk)GC.ev(bk.id==='advBtn'?'book-side':'book-result');
+const render=move=>{side();GC.ev(S.step<N?'q'+String(S.step+1).padStart(2,'0'):'result');GC.mark(S.step);S.step<N?quiz():(result(),GC.res());if(move){$('qh').focus({preventScroll:true});scrollTo(0,0)}};
+document.addEventListener('click',e=>{const bk=e.target.closest('a.bk,#advBtn');if(bk)GC.ev(bk.id==='advBtn'?'book-side':'book-result');const ao=e.target.closest('.opt');if(ao&&S.step<N)GC.ans(S.step,ao.dataset.v);const lb=e.target.closest('.lang button');if(lb)GC.ev('lang-'+LANGS[+lb.dataset.l][0]);
  const o=e.target.closest('.opt'),l=e.target.closest('.lang button'),id=e.target.closest('button')?.id;
  if(o){const k=Q[S.step].k;S.a[k]=o.dataset.v;if(k==='ind'&&o.dataset.v==='other'){render(false);$('oth').focus()}else{S.step++;render(true)}}
  else if(l){lang=+l.dataset.l;render(false);document.querySelector(`.lang button[data-l="${lang}"]`).focus({preventScroll:true})}
