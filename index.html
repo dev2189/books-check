@@ -28,6 +28,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);o
 aside{background:var(--field);color:var(--onField)}
 .in{position:sticky;top:0;min-height:100vh;padding:clamp(24px,3vw,44px) max(4vw,16px);display:flex;flex-direction:column;gap:18px}
 .firm{font-size:14px;color:var(--onFieldMuted);margin:0}
+.logo{display:block;align-self:flex-start;flex:none;width:auto;height:46px;max-width:none;margin:0 0 -6px}
 h1{font-size:clamp(30px,3.6vw,44px);line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
 .lead{margin:0;color:var(--onFieldMuted);max-width:34em}
 ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
@@ -117,6 +118,7 @@ body[data-started] .lead,body[data-started] .privacy,body[data-started] .adv{dis
 <body>
 <div class="wrap">
 <aside><div class="in">
+  <img class="logo" src="logo/kwon-cpa-logo-web-white.png" width="77" height="46" alt="Kwon CPA">
   <p class="firm" id="firm"></p>
   <h1 id="h1"></h1>
   <p class="lead" id="lead"></p>
